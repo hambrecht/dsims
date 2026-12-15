@@ -463,7 +463,10 @@ setMethod(
                                  eszigzagcom = "Equal spaced zigzag with complementary lines design",
                                  random = "Random parallel line design",
                                  segmentedgrid = "Segmented line transect grid design",
-                                 segmentedtrack = "Segmented line transect trackline design")
+                                 segmentedtrack = "Segmented line transect trackline design",
+                                 rosette = "Rosette design with triangular petals",
+                                 rosettezigzag = "Rosette design with zigzag petals",
+                                 object@design@design[i])
       }else{
         design.type[i] <- switch(object@design@design[i],
                                  systematic = "Systematic point design",

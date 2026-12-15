@@ -9,6 +9,7 @@ Enhancements
 
 Bug Fixes
 
+* `summary()` of a simulation no longer fails for line transect designs it does not have a description for, and describes the new dssd rosette designs (`"rosette"`, `"rosettezigzag"`).
 * CI coverage in `summary()` was calculated from the first k repetitions rather than the k included repetitions when some repetitions had failed (or with `use.max.reps = FALSE` and some models not converging). It now uses the included repetitions. Results are unchanged when no repetitions are excluded.
 * Surveying a population with no individuals no longer gives warnings from `sf`.
 * `make.density()` (via `get.density.surface()`) no longer fails with "incorrect number of dimensions" when the grid over a stratum has a single cell.
