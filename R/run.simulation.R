@@ -47,6 +47,17 @@
 #' @param progress.file character path with filename to output progress to file
 #' for Distance for Windows progress counter. Not to be used when running directly
 #' in R.
+#' @param keep.data logical, if TRUE the simulated survey data of every
+#' repetition are kept and returned in \code{simulation@results$data}, a list
+#' with one data.frame per repetition (NULL for repetitions that failed). Each
+#' has one row per detection, before any analysis truncation, giving the
+#' detection's \code{object}, \code{individual}, \code{Region.Label},
+#' \code{Sample.Label}, perpendicular (or radial) \code{distance}, the
+#' location of the detected individual (\code{x}, \code{y}), any individual
+#' covariates and the sampler's \code{Effort} and region \code{Area}.
+#' Samplers without detections are included as rows with missing
+#' \code{object} and \code{distance}. This allows the data to be reanalysed
+#' outside dsims, for example with location-dependent weights. Default FALSE.
 #' @return the \code{\link{Simulation-class}} object which now includes
 #' the results
 #' @export
@@ -58,7 +69,7 @@
 #' 
 run.simulation <- function(simulation, run.parallel = TRUE, max.cores = NA, 
                          counter = TRUE, transect.path = character(0), 
-                         progress.file = character(0)) {
+                         progress.file = character(0), keep.data = FALSE) {
   save.data <- load.data <- FALSE
   data.path <- character()
   # Check if the transect path ends in / if so remove - hard to do the same for windows!
@@ -115,7 +126,8 @@ run.simulation <- function(simulation, run.parallel = TRUE, max.cores = NA,
                    load.data = load.data,
                    data.path = data.path,
                    transect.path = transect.path,
-                   rep.seeds = rep.seeds)
+                   rep.seeds = rep.seeds,
+                   keep.data = keep.data)
   if(run.parallel){
     compute <- launch.daemons(max.cores)
     if(is.null(compute)){
@@ -150,6 +162,9 @@ run.simulation <- function(simulation, run.parallel = TRUE, max.cores = NA,
   #Extract results and warnings
   sim.warnings <- lapply(results, function(x) x$warnings)
   simulation <- accumulate.PP.results(simulation = simulation, results = results)
+  if(keep.data){
+    simulation@results$data <- lapply(results, function(x) x$data)
+  }
   simulation@warnings <- accumulate.warnings(sim.warnings)
   simulation@results <- add.summary.results(results = simulation@results,
                                             model.count = length(simulation@ds.analysis@dfmodel))
@@ -168,7 +183,7 @@ run.simulation <- function(simulation, run.parallel = TRUE, max.cores = NA,
 }
 
 run.single.rep <- function(i, simulation, save.data, load.data, data.path,
-                           transect.path, rep.seeds){
+                           transect.path, rep.seeds, keep.data = FALSE){
   # Runs repetition i using its own random number stream. Defined at the top
   # level so that it is sent to the daemons by reference to the dsims namespace.
   assign(".Random.seed", rep.seeds[[i]], envir = globalenv())
@@ -178,7 +193,8 @@ run.single.rep <- function(i, simulation, save.data, load.data, data.path,
                   load.data = load.data,
                   data.path = data.path,
                   transect.path = transect.path,
-                  save.transects = FALSE)
+                  save.transects = FALSE,
+                  keep.data = keep.data)
 }
 
 make.rep.seeds <- function(reps){

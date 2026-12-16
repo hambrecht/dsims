@@ -1,7 +1,7 @@
 #' @importFrom methods new is
 #' @importFrom mrds dht
 #single.simulation.loop <- function(i, object){
-single.sim.loop <- function(i, simulation, save.data, load.data, data.path = character(0), transect.path = character(0), save.transects = FALSE, debug = FALSE){
+single.sim.loop <- function(i, simulation, save.data, load.data, data.path = character(0), transect.path = character(0), save.transects = FALSE, debug = FALSE, keep.data = FALSE){
   # Input: i - integer representing the loop number
   #        simulation - an simulation of class Simulation
   #        save.data - logical whether to save the data
@@ -10,6 +10,7 @@ single.sim.loop <- function(i, simulation, save.data, load.data, data.path = cha
   #        transect.path - vector of shapefile paths for each iteration or 
   #           locations to save them to (latter not yet implemented)
   #        save.transects - logical whether to save the transects 
+  #        keep.data - logical whether to return the survey data
   #        debug - gets the function to return more objects for
   #           debugging or testing
   #
@@ -17,6 +18,7 @@ single.sim.loop <- function(i, simulation, save.data, load.data, data.path = cha
   #
   warnings <- simulation@warnings
   rep.filename <- NA_character_
+  rep.data <- NULL
   if(!load.data){
     #generate population
     if(is.null(get.population.generator(simulation))){
@@ -103,6 +105,12 @@ single.sim.loop <- function(i, simulation, save.data, load.data, data.path = cha
       obs.table <- data.tables$obs.table
     }else{
       dists.in.covered <- numeric(0)
+    }
+    if(keep.data){
+      rep.data <- as.data.frame(dist.data)
+      for(col in names(rep.data)){
+        if(inherits(rep.data[[col]], "units")) rep.data[[col]] <- as.numeric(rep.data[[col]])
+      }
     }
     # Check if we have to save the data
     if(save.data){
@@ -234,6 +242,7 @@ single.sim.loop <- function(i, simulation, save.data, load.data, data.path = cha
   rep.result <- extract.rep.result(simulation@results, i)
   return(list(rep.result = rep.result,
               warnings = warnings,
-              filename = rep.filename))
+              filename = rep.filename,
+              data = rep.data))
 }
 

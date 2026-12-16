@@ -10,7 +10,8 @@ run.simulation(
   max.cores = NA,
   counter = TRUE,
   transect.path = character(0),
-  progress.file = character(0)
+  progress.file = character(0),
+  keep.data = FALSE
 )
 }
 \arguments{
@@ -34,6 +35,18 @@ transects will be used for each repetition.}
 \item{progress.file}{character path with filename to output progress to file
 for Distance for Windows progress counter. Not to be used when running directly
 in R.}
+
+\item{keep.data}{logical, if TRUE the simulated survey data of every
+repetition are kept and returned in \code{simulation@results$data}, a list
+with one data.frame per repetition (NULL for repetitions that failed). Each
+has one row per detection, before any analysis truncation, giving the
+detection's \code{object}, \code{individual}, \code{Region.Label},
+\code{Sample.Label}, perpendicular (or radial) \code{distance}, the
+location of the detected individual (\code{x}, \code{y}), any individual
+covariates and the sampler's \code{Effort} and region \code{Area}.
+Samplers without detections are included as rows with missing
+\code{object} and \code{distance}. This allows the data to be reanalysed
+outside dsims, for example with location-dependent weights. Default FALSE.}
 }
 \value{
 the \code{\link{Simulation-class}} object which now includes
